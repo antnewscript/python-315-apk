@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Python 3.15</string>
+    <string name="title_activity_main">Python 3.15</string>
+    <string name="package_name">com.antonio.python315</string>
+    <string name="custom_url_scheme">com.antonio.python315</string>
+</resources>

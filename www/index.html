@@ -1,0 +1,607 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Python 3.15</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;500&display=swap">
+<style>
+/* Layout: a full-height console window (title bar, scrolling screen, key row for phone typing). Single dark look on purpose, like the Windows console. */
+:root{
+  --bg:#070720; --fg:#e9e9f3; --dim:#6264c4;
+  --num:#e9a35a; --kw:#4aa8ff; --str:#8fd47f;
+  --bar:#dfe3f6; --bar-fg:#1c1e3c; --key:#14143a; --key-line:#2c2c63;
+  --mono:'Inconsolata',Consolas,'Cascadia Mono','DejaVu Sans Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 17px/1.3 var(--mono);display:flex;flex-direction:column;overflow:hidden}
+.bar{background:var(--bar);color:var(--bar-fg);padding:7px max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;font:400 14px/1.2 system-ui,'Segoe UI',sans-serif;flex:none}
+.bar svg{flex:none}
+.bar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .wc{display:flex;gap:16px;font-size:13px;letter-spacing:.05em;opacity:.7}
+#screen{flex:1;min-height:0;overflow-y:auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+.line{white-space:pre-wrap;word-break:break-word;min-height:1.3em}
+.ps{color:var(--dim)}
+.c-num{color:var(--num)} .c-kw{color:var(--kw)} .c-str{color:var(--str)}
+.rb i{font-style:normal}
+.live{display:flex;align-items:flex-start}
+.live .ps{flex:none;white-space:pre}
+.field{position:relative;flex:1;min-width:0;height:1.3em}
+#mir{position:absolute;inset:0;white-space:pre;overflow:hidden;pointer-events:none}
+#in{position:relative;width:100%;height:100%;margin:0;padding:0;border:0;outline:0;background:transparent;color:transparent;caret-color:var(--fg);font:inherit;letter-spacing:inherit}
+#in::selection{background:#3b4bbd;color:transparent}
+a{color:#7cc4ff}
+.win{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top,0px));width:min(340px,calc(100vw - 16px));z-index:20;background:var(--bar);border:1px solid #9aa0cf;border-radius:6px;box-shadow:0 10px 30px #000a;overflow:hidden;color:var(--bar-fg)}
+.wbar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;font:400 14px/1.2 system-ui,'Segoe UI',sans-serif;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
+.wbar>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtn{display:flex;gap:4px}
+.wbtn button{width:34px;height:30px;border:0;border-radius:4px;background:#c8cdea;color:var(--bar-fg);font:inherit;cursor:pointer}
+.wbtn button:last-child:hover{background:#e0564f;color:#fff}
+.wbody{background:#000}
+#cv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;background:#000}
+.pad{display:flex;justify-content:space-between;gap:6px;padding:8px;background:#0c0c2e;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button{flex:1;min-height:44px;border:1px solid var(--key-line);border-radius:6px;background:var(--key);color:var(--fg);font:inherit;font-size:18px;touch-action:none}
+.pad button:active{background:#25256a}
+.win.min .wbody{display:none}
+.keys{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:#0c0c2e;border-top:1px solid var(--key-line)}
+.keys button{flex:none;min-width:42px;min-height:40px;padding:0 12px;border:1px solid var(--key-line);border-radius:4px;background:var(--key);color:var(--fg);font:inherit;cursor:pointer}
+.keys button:active{background:#25256a}
+.keys button:focus-visible,#in:focus-visible{outline:2px solid var(--kw);outline-offset:1px}
+</style>
+
+<div class="bar">
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5c-3.2 0-3 1.4-3 1.4v1.5h3.1v.5H4.6S2 4.6 2 8.6s2.3 3.9 2.3 3.9h1.4v-1.9s-.1-2.3 2.2-2.3h3.200s2.200 0 2.200-2.100V3.600S13.700 1.500 9 1.500z" fill="#3a76ad"/><path d="M9 16.500c3.200 0 3-1.400 3-1.400v-1.500H8.900v-.5h4.500s2.600.3 2.600-3.700-2.300-3.900-2.300-3.900h-1.400v1.900s.1 2.300-2.200 2.300H7.500s-2.200 0-2.200 2.100v2.200S4.300 16.500 9 16.500z" fill="#f2c94c"/></svg>
+  <span class="t">Python 3.15 (64-bit)</span>
+  <span class="wc" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>
+</div>
+
+<main id="screen" aria-label="Console do Python">
+  <div id="hist">
+    <div class="line">Python 3.15.1 (tags/v3.15.1:c37e74c, Oct 21 2026, 06:24:08) [MSC v.1951 64 bit (AMD64)] on win32</div>
+    <div class="line">Type "help", "copyright", "credits" or "license" for more information.</div>
+  </div>
+  <div class="live">
+    <span class="ps" id="ps">&gt;&gt;&gt; </span>
+    <div class="field">
+      <div id="mir" aria-hidden="true"></div>
+      <input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter" aria-label="Digite o código Python">
+    </div>
+  </div>
+</main>
+
+<div class="keys" id="keys">
+  <button type="button" data-ins="visit ">visit</button>
+  <button type="button" data-ins="pygame">pygame</button>
+  <button type="button" data-ins="doom">doom</button>
+  <button type="button" data-ins="print()" data-back="1">print()</button>
+  <button type="button" data-ins="(">(</button>
+  <button type="button" data-ins=")">)</button>
+  <button type="button" data-ins='"'>"</button>
+  <button type="button" data-ins="=">=</button>
+  <button type="button" data-ins="*">*</button>
+  <button type="button" data-ins="+">+</button>
+  <button type="button" data-act="up">↑</button>
+  <button type="button" data-act="down">↓</button>
+  <button type="button" data-act="enter">Enter ⏎</button>
+</div>
+
+<div class="win" id="win" hidden>
+  <div class="wbar" id="wbar"><span id="wtitle">Jogo</span><span class="wbtn"><button type="button" id="wmin" aria-label="Minimizar">—</button><button type="button" id="wclose" aria-label="Fechar">✕</button></span></div>
+  <div class="wbody"><canvas id="cv" width="320" height="240"></canvas>
+    <div class="pad" id="pad"><button type="button" data-k="left">◀</button><button type="button" data-k="up">▲</button><button type="button" data-k="down">▼</button><button type="button" data-k="right">▶</button><button type="button" data-k="fire">●</button></div>
+  </div>
+</div>
+
+<script>
+const hist=document.getElementById('hist'), screen=document.getElementById('screen'),
+      inp=document.getElementById('in'), mir=document.getElementById('mir');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- realce de sintaxe ---------- */
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const HLW=new Set('print len str int float abs round max min sum range sorted bool list pow repr type exit quit help copyright credits license import pygame doom and or not in True False None'.split(' '));
+const rb=w=>'<span class="rb">'+[...w].map(c=>`<i style="color:hsl(${Math.random()*360|0} 100% 65%)">${c}</i>`).join('')+'</span>';
+function hl(s){
+  let first=true;
+  return s.replace(/("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*)|(\s+)|([\s\S])/g,
+  (m,st,nu,id,ws,o)=>{
+    if(st){first=false;return `<span class="c-str">${esc(st)}</span>`}
+    if(nu){first=false;return `<span class="c-num">${nu}</span>`}
+    if(id){const f=first;first=false;if(f&&id.toLowerCase()==='visit')return rb(id);return HLW.has(id)?`<span class="c-kw">${id}</span>`:esc(id)}
+    if(ws)return ws;
+    first=false;return esc(o);
+  });
+}
+if(!reduce) setInterval(()=>{
+  document.querySelectorAll('.rb i').forEach(i=>{i.style.color=`hsl(${Math.random()*360|0} 100% 65%)`});
+},110);
+
+/* ---------- mini interpretador Python ---------- */
+class PyErr extends Error{constructor(t,m){super(m);this.t=t}}
+class Tup extends Array{}
+const SYN=()=>new PyErr('SyntaxError','invalid syntax');
+const isI=v=>typeof v==='bigint', isF=v=>typeof v==='number';
+const norm=v=>typeof v==='boolean'?BigInt(v):v;
+const num=v=>typeof v==='bigint'?Number(v):typeof v==='boolean'?(v?1:0):v;
+const tn=v=>v===null?'NoneType':typeof v==='string'?'str':isI(v)?'int':isF(v)?'float':typeof v==='boolean'?'bool':v instanceof Tup?'tuple':Array.isArray(v)?'list':typeof v==='function'?'builtin_function_or_method':'module';
+function fmtF(x){
+  if(!isFinite(x))return isNaN(x)?'nan':x<0?'-inf':'inf';
+  if(Number.isInteger(x)&&Math.abs(x)<1e16)return x.toFixed(1);
+  return String(x).replace(/e([+-])(\d)$/,'e$10$2');
+}
+function repr(v){
+  if(v===null||v===undefined)return 'None';
+  if(typeof v==='boolean')return v?'True':'False';
+  if(isI(v))return v.toString();
+  if(isF(v))return fmtF(v);
+  if(typeof v==='string')return v.includes("'")&&!v.includes('"')?'"'+v+'"':"'"+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n')+"'";
+  if(v instanceof Tup)return '('+v.map(repr).join(', ')+(v.length===1?',':'')+')';
+  if(Array.isArray(v))return '['+v.map(repr).join(', ')+']';
+  if(typeof v==='function')return `<built-in function ${v.pyname||'fn'}>`;
+  if(v&&v.__cls)return `<class '${v.__cls}'>`;
+  return `<module '${v.__mod}' (built-in)>`;
+}
+const str=v=>typeof v==='string'?v:repr(v);
+const truthy=v=>v===null||v===undefined?false:isI(v)?v!==0n:isF(v)?v!==0:Array.isArray(v)||typeof v==='string'?v.length>0:!!v;
+function eq(a,b){
+  a=norm(a);b=norm(b);
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
+  if((isI(a)||isF(a))&&(isI(b)||isF(b)))return num(a)===num(b);
+  return a===b;
+}
+function compare(op,a,b){
+  if(op==='in'||op==='not in'){
+    let r;
+    if(typeof b==='string'){if(typeof a!=='string')throw new PyErr('TypeError',`'in <string>' requires string as left operand, not ${tn(a)}`);r=b.includes(a)}
+    else if(Array.isArray(b))r=b.some(x=>eq(x,a));
+    else throw new PyErr('TypeError',`argument of type '${tn(b)}' is not iterable`);
+    return op==='in'?r:!r;
+  }
+  if(op==='==')return eq(a,b);
+  if(op==='!=')return !eq(a,b);
+  a=norm(a);b=norm(b);let x,y;
+  if((isI(a)||isF(a))&&(isI(b)||isF(b))){x=num(a);y=num(b)}
+  else if(typeof a==='string'&&typeof b==='string'){x=a;y=b}
+  else throw new PyErr('TypeError',`'${op}' not supported between instances of '${tn(a)}' and '${tn(b)}'`);
+  return op==='<'?x<y:op==='>'?x>y:op==='<='?x<=y:x>=y;
+}
+function arith(op,a,b){
+  a=norm(a);b=norm(b);
+  if(op==='+'){
+    if(typeof a==='string'&&typeof b==='string')return a+b;
+    if(Array.isArray(a)&&Array.isArray(b))return a.concat(b);
+  }
+  if(op==='*'){
+    if(typeof a==='string'&&isI(b))return b>0n?a.repeat(Number(b)):'';
+    if(isI(a)&&typeof b==='string')return arith('*',b,a);
+    if(Array.isArray(a)&&isI(b)){let r=[];for(let i=0;i<b;i++)r=r.concat(a);return r}
+  }
+  const ok=x=>isI(x)||isF(x);
+  if(!ok(a)||!ok(b))throw new PyErr('TypeError',`unsupported operand type(s) for ${op}: '${tn(a)}' and '${tn(b)}'`);
+  const ints=isI(a)&&isI(b);
+  if(op==='/'){if(num(b)===0)throw new PyErr('ZeroDivisionError','division by zero');return num(a)/num(b)}
+  if(op==='//'||op==='%'){
+    if(num(b)===0)throw new PyErr('ZeroDivisionError',op==='%'?'modulo by zero':'integer division or modulo by zero');
+    if(ints){let q=a/b,r=a%b;if(r!==0n&&((r<0n)!==(b<0n))){q-=1n;r+=b}return op==='//'?q:r}
+    const x=num(a),y=num(b);return op==='//'?Math.floor(x/y):x-Math.floor(x/y)*y;
+  }
+  if(op==='**'){
+    if(ints&&b>=0n){if(b>100000n)throw new PyErr('OverflowError','expoente muito grande');return a**b}
+    return Math.pow(num(a),num(b));
+  }
+  if(ints)return op==='+'?a+b:op==='-'?a-b:a*b;
+  const x=num(a),y=num(b);return op==='+'?x+y:op==='-'?x-y:x*y;
+}
+const unq=s=>s.slice(1,-1).replace(/\\(.)/g,(m,c)=>({n:'\n',t:'\t'}[c]??c));
+function lex(src){
+  const re=/\s*(?:(\d+\.\d*(?:[eE][+-]?\d+)?|\.\d+|\d+[eE][+-]?\d+|\d+)|([A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\*\*|\/\/|==|!=|<=|>=|[-+*\/%()<>,\[\].=:]))/y;
+  const t=[];let p=0;src=src.replace(/\s+$/,'');
+  while(p<src.length){
+    re.lastIndex=p;const m=re.exec(src);if(!m)throw SYN();p=re.lastIndex;
+    if(m[1]!==undefined)t.push({k:'n',v:/[.eE]/.test(m[1])?parseFloat(m[1]):BigInt(m[1])});
+    else if(m[2]!==undefined)t.push({k:'i',v:m[2]});
+    else if(m[3]!==undefined)t.push({k:'s',v:unq(m[3])});
+    else t.push({k:'o',v:m[4]});
+  }
+  return t;
+}
+const RES=new Set('and or not in is if else for while def class return import from del pass lambda with try except as'.split(' '));
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const scope=Object.create(null);
+const BUILT=Object.create(null);
+const mk=(o,mod)=>{for(const k in o)if(typeof o[k]==='function')o[k].pyname=k;if(mod)o.__mod=mod;return o};
+let out=()=>{};
+
+function attr(a,n){
+  let M=null;
+  if(typeof a==='string')M={
+    upper:()=>a.toUpperCase(),lower:()=>a.toLowerCase(),strip:()=>a.trim(),
+    capitalize:()=>a.charAt(0).toUpperCase()+a.slice(1).toLowerCase(),
+    title:()=>a.toLowerCase().replace(/(^|\s)(\S)/g,(m,s,c)=>s+c.toUpperCase()),
+    split:s=>(s===undefined||s===null?a.trim().split(/\s+/).filter(Boolean):a.split(s)),
+    replace:(x,y)=>a.split(x).join(y),startswith:x=>a.startsWith(x),endswith:x=>a.endsWith(x),
+    join:l=>l.join(a),count:x=>BigInt(a.split(x).length-1)};
+  else if(Array.isArray(a))M={
+    append:x=>{a.push(x);return null},pop:()=>{if(!a.length)throw new PyErr('IndexError','pop from empty list');return a.pop()},
+    reverse:()=>{a.reverse();return null},sort:()=>{a.sort((x,y)=>compare('<',x,y)?-1:compare('>',x,y)?1:0);return null}};
+  else if(a&&a.__mod&&has(a,n))return a[n];
+  if(M&&has(M,n)){M[n].pyname=n;return M[n]}
+  throw new PyErr('AttributeError',`'${tn(a)}' object has no attribute '${n}'`);
+}
+function index(a,ix){
+  if((typeof a==='string'||Array.isArray(a))&&isI(norm(ix))){
+    let n=Number(norm(ix));if(n<0)n+=a.length;
+    if(n<0||n>=a.length)throw new PyErr('IndexError',`${typeof a==='string'?'string':'list'} index out of range`);
+    return a[n];
+  }
+  throw new PyErr('TypeError',`'${tn(a)}' object is not subscriptable`);
+}
+function evalExpr(src){
+  const T=lex(src);let i=0;
+  const isOp=v=>T[i]&&T[i].k==='o'&&T[i].v===v, isId=v=>T[i]&&T[i].k==='i'&&T[i].v===v;
+  const eat=v=>{if(!isOp(v))throw SYN();i++};
+  function or(){let a=and();while(isId('or')){i++;const b=and();a=truthy(a)?a:b}return a}
+  function and(){let a=not();while(isId('and')){i++;const b=not();a=truthy(a)?b:a}return a}
+  function not(){if(isId('not')&&!(T[i+1]&&T[i+1].v==='in')){i++;return !truthy(not())}return cmp()}
+  function cmp(){
+    let a=add();
+    for(;;){
+      let op=null;const t=T[i];
+      if(t&&t.k==='o'&&['==','!=','<','>','<=','>='].includes(t.v)){op=t.v;i++}
+      else if(isId('in')){op='in';i++}
+      else if(isId('not')&&T[i+1]&&T[i+1].v==='in'){op='not in';i+=2}
+      else break;
+      a=compare(op,a,add());
+    }
+    return a;
+  }
+  function add(){let a=mul();while(isOp('+')||isOp('-')){const op=T[i++].v;a=arith(op,a,mul())}return a}
+  function mul(){let a=un();while(['*','/','//','%'].some(isOp)){const op=T[i++].v;a=arith(op,a,un())}return a}
+  function un(){if(isOp('-')){i++;return arith('-',0n,un())}if(isOp('+')){i++;return un()}return pw()}
+  function pw(){const a=post();if(isOp('**')){i++;return arith('**',a,un())}return a}
+  function post(){
+    let a=atom();
+    for(;;){
+      if(isOp('(')){
+        i++;const args=[];
+        while(!isOp(')')){args.push(or());if(isOp(','))i++;else break}
+        eat(')');
+        if(typeof a!=='function')throw new PyErr('TypeError',`'${tn(a)}' object is not callable`);
+        const r=a(...args);a=r===undefined?null:r;
+      }else if(isOp('[')){i++;const ix=or();eat(']');a=index(a,ix)}
+      else if(isOp('.')){i++;const n=T[i++];if(!n||n.k!=='i')throw SYN();a=attr(a,n.v)}
+      else break;
+    }
+    return a;
+  }
+  function atom(){
+    const t=T[i++];if(!t)throw SYN();
+    if(t.k==='n'||t.k==='s')return t.v;
+    if(t.k==='i'){
+      if(t.v==='True')return true;if(t.v==='False')return false;if(t.v==='None')return null;
+      if(RES.has(t.v))throw SYN();
+      if(has(scope,t.v))return scope[t.v];
+      if(has(BUILT,t.v))return BUILT[t.v];
+      throw new PyErr('NameError',`name '${t.v}' is not defined`);
+    }
+    if(t.v==='('){
+      if(isOp(')')){i++;return new Tup()}
+      const a=or();
+      if(isOp(',')){const r=Tup.of(a);while(isOp(',')){i++;if(isOp(')'))break;r.push(or())}eat(')');return r}
+      eat(')');return a;
+    }
+    if(t.v==='['){const r=[];while(!isOp(']')){r.push(or());if(isOp(','))i++;else break}eat(']');return r}
+    throw SYN();
+  }
+  const v=or();if(i<T.length)throw SYN();return v;
+}
+
+/* funções embutidas */
+const rng=(a,b,s)=>{const r=[];if(s===0n)throw new PyErr('ValueError','range() arg 3 must not be zero');if(Math.abs(Number(b-a)/Number(s))>1e6)throw new PyErr('MemoryError','range grande demais');for(let x=a;s>0n?x<b:x>b;x+=s)r.push(x);return r};
+const iter=x=>typeof x==='string'?[...x]:Array.isArray(x)?x:(()=>{throw new PyErr('TypeError',`'${tn(x)}' object is not iterable`)})();
+const pick=(args,sign)=>{const l=args.length===1?iter(args[0]):args;if(!l.length)throw new PyErr('ValueError','arg is an empty sequence');return l.reduce((m,x)=>compare(sign,x,m)?x:m)};
+Object.assign(BUILT,mk({
+  print:(...a)=>{out(a.map(str).join(' '));return null},
+  len:x=>{if(typeof x==='string'||Array.isArray(x))return BigInt(x.length);throw new PyErr('TypeError',`object of type '${tn(x)}' has no len()`)},
+  str:x=>x===undefined?'':str(x),
+  repr:x=>repr(x),
+  int:x=>{
+    if(x===undefined)return 0n;x=norm(x);
+    if(typeof x==='string'){if(!/^\s*[+-]?\d+\s*$/.test(x))throw new PyErr('ValueError',`invalid literal for int() with base 10: ${repr(x)}`);return BigInt(x.trim())}
+    if(isF(x)){if(!isFinite(x))throw new PyErr('OverflowError','cannot convert float infinity to integer');return BigInt(Math.trunc(x))}
+    return x;
+  },
+  float:x=>{
+    if(x===undefined)return 0.0;x=norm(x);
+    if(typeof x==='string'){const f=Number(x.trim());if(x.trim()===''||isNaN(f))throw new PyErr('ValueError',`could not convert string to float: ${repr(x)}`);return f}
+    return num(x);
+  },
+  bool:x=>truthy(x),
+  abs:x=>{x=norm(x);if(isI(x))return x<0n?-x:x;if(isF(x))return Math.abs(x);throw new PyErr('TypeError',`bad operand type for abs(): '${tn(x)}'`)},
+  round:(x,nd)=>{
+    x=norm(x);
+    if(nd===undefined){if(isI(x))return x;let r=Math.round(x);if(Math.abs(x%1)===0.5&&r%2!==0)r-=1;return BigInt(r)}
+    if(isI(x))return x;const f=10**Number(nd);return Math.round(x*f)/f;
+  },
+  max:(...a)=>pick(a,'>'),min:(...a)=>pick(a,'<'),
+  sum:l=>iter(l).reduce((s,x)=>arith('+',s,x),0n),
+  range:(a,b,s)=>b===undefined?rng(0n,norm(a),1n):rng(norm(a),norm(b),s===undefined?1n:norm(s)),
+  sorted:l=>[...iter(l)].sort((x,y)=>compare('<',x,y)?-1:compare('>',x,y)?1:0),
+  list:l=>l===undefined?[]:[...iter(l)],
+  pow:(a,b)=>arith('**',a,b),
+  type:x=>({__cls:tn(x)}),
+  exit:()=>{out('Sessão encerrada. Recarregue a página para abrir o Python de novo.');inp.disabled=true;return null},
+  copyright:()=>{out('Copyright (c) 2001 Python Software Foundation.\nAll Rights Reserved.');return null},
+  credits:()=>{out('    Thanks to CWI, CNRI, BeOpen, Zope Corporation, the Python Software\n    Foundation, and a cast of thousands for supporting Python\n    development.  See www.python.org for more information.');return null},
+  license:()=>{out('Veja https://www.python.org/psf/license/');return null},
+  help:()=>{out('Documentação: https://docs.python.org/3/\nExperimente: print("oi"), 2**10, visit youtube');return null},
+}));
+BUILT.quit=BUILT.exit;
+const MODS={
+  math:mk({pi:Math.PI,e:Math.E,sqrt:x=>{x=num(x);if(x<0)throw new PyErr('ValueError','math domain error');return Math.sqrt(x)},
+    floor:x=>BigInt(Math.floor(num(x))),ceil:x=>BigInt(Math.ceil(num(x))),sin:x=>Math.sin(num(x)),cos:x=>Math.cos(num(x)),tan:x=>Math.tan(num(x)),
+    log:(x,b)=>b===undefined?Math.log(num(x)):Math.log(num(x))/Math.log(num(b)),
+    factorial:n=>{n=norm(n);let r=1n;for(let k=2n;k<=n;k++)r*=k;return r}},'math'),
+  random:mk({random:()=>Math.random(),randint:(a,b)=>norm(a)+BigInt(Math.floor(Math.random()*(Number(norm(b)-norm(a))+1))),
+    choice:l=>l[Math.floor(Math.random()*l.length)]},'random'),
+};
+
+/* ---------- comando visit ---------- */
+const SITES={youtube:'https://www.youtube.com',google:'https://www.google.com',instagram:'https://www.instagram.com',facebook:'https://www.facebook.com',
+  whatsapp:'https://web.whatsapp.com',twitter:'https://x.com',x:'https://x.com',tiktok:'https://www.tiktok.com',github:'https://github.com',
+  wikipedia:'https://pt.wikipedia.org',netflix:'https://www.netflix.com',spotify:'https://open.spotify.com',gmail:'https://mail.google.com',
+  maps:'https://maps.google.com',amazon:'https://www.amazon.com.br',globo:'https://www.globo.com',g1:'https://g1.globo.com',
+  mercadolivre:'https://www.mercadolivre.com.br',linkedin:'https://www.linkedin.com',reddit:'https://www.reddit.com',twitch:'https://www.twitch.tv',
+  discord:'https://discord.com',pinterest:'https://www.pinterest.com',chatgpt:'https://chatgpt.com',claude:'https://claude.ai',python:'https://www.python.org'};
+function outLink(prefix,url){
+  const d=document.createElement('div');d.className='line';
+  d.append(prefix);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=url;d.append(a);hist.append(d);
+}
+function visit(arg){
+  if(!arg){out('Uso: visit <site>  ou  visit <pesquisa>\nEx.: visit youtube   |   visit eleições   |   visit receita de bolo');return}
+  const key=arg.toLowerCase().replace(/\s+/g,'');
+  let url,msg;
+  if(has(SITES,key)){url=SITES[key];msg='Abrindo '+arg+': '}
+  else if(/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(arg)){url=/^https?:\/\//i.test(arg)?arg:'https://'+arg;msg='Abrindo site: '}
+  else{url='https://www.google.com/search?q='+encodeURIComponent(arg);msg='Resultados do Google para "'+arg+'": '}
+  try{window.open(url,'_blank')}catch(e){}
+  outLink(msg,url);
+  out('(se a página não abriu sozinha, toque no link acima)');
+}
+
+/* ---------- executar uma linha ---------- */
+const BARE={help:'Type help() for interactive help, or help(object) for help about object.',
+  exit:'Use exit() or Ctrl-Z plus Return to exit',quit:'Use quit() or Ctrl-Z plus Return to exit',
+  license:'Type license() to see the full license text',copyright:'Type copyright() to see the copyright notice',credits:'Type credits() for more information.'};
+function run(code){
+  if(/^pygame$/i.test(code))return startPg();
+  if(/^doom$/i.test(code))return startDoom();
+  const mv=code.match(/^visit(?:\s+([\s\S]*))?$/i);
+  if(mv)return visit((mv[1]||'').trim());
+  if(has(BARE,code)&&!has(scope,code))return out(BARE[code]);
+  const mi=code.match(/^import\s+(\w+)$/);
+  if(mi){if(!has(MODS,mi[1]))throw new PyErr('ModuleNotFoundError',`No module named '${mi[1]}'`);scope[mi[1]]=MODS[mi[1]];return}
+  const ma=code.match(/^([A-Za-z_\u00C0-\u024F][\w\u00C0-\u024F]*)\s*(\*\*|\/\/|[-+*\/%])?=(?!=)\s*([\s\S]+)$/);
+  if(ma){
+    let v=evalExpr(ma[3]);
+    if(ma[2]){if(!has(scope,ma[1]))throw new PyErr('NameError',`name '${ma[1]}' is not defined`);v=arith(ma[2],scope[ma[1]],v)}
+    scope[ma[1]]=v;return;
+  }
+  const v=evalExpr(code);
+  if(v!==null&&v!==undefined)out(repr(v));
+}
+out=t=>{const d=document.createElement('div');d.className='line';d.textContent=t;hist.append(d)};
+
+const past=[];let hp=0;
+function submit(){
+  const code=inp.value;
+  if(pg){pgLine(code);screen.scrollTop=screen.scrollHeight;return}
+  const d=document.createElement('div');d.className='line';
+  d.innerHTML='<span class="ps">&gt;&gt;&gt; </span>'+hl(code);hist.append(d);
+  inp.value='';render();
+  if(code.trim()){
+    past.push(code);hp=past.length;
+    try{run(code.trim())}
+    catch(e){
+      if(e instanceof PyErr){
+        if(e.t==='SyntaxError')out(`  File "<stdin>", line 1\n    ${code.trim()}\n    ${'^'.repeat(code.trim().length)}\nSyntaxError: invalid syntax`);
+        else out(`Traceback (most recent call last):\n  File "<stdin>", line 1, in <module>\n${e.t}: ${e.message}`);
+      }else out('Traceback (most recent call last):\n  File "<stdin>", line 1, in <module>\nRuntimeError: '+e.message);
+    }
+  }
+  screen.scrollTop=screen.scrollHeight;
+}
+function render(){mir.innerHTML=hl(inp.value);mir.scrollLeft=inp.scrollLeft}
+function setVal(v){inp.value=v;render();inp.setSelectionRange(v.length,v.length)}
+function nav(dir){
+  if(!past.length)return;
+  hp=Math.max(0,Math.min(past.length,hp+dir));
+  setVal(past[hp]??'');
+}
+
+inp.addEventListener('input',render);
+inp.addEventListener('scroll',()=>{mir.scrollLeft=inp.scrollLeft});
+inp.addEventListener('keyup',()=>{mir.scrollLeft=inp.scrollLeft});
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();submit()}
+  else if(e.key==='ArrowUp'){e.preventDefault();nav(-1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();nav(1)}
+});
+screen.addEventListener('click',e=>{
+  if(e.target.closest('a'))return;
+  if(String(getSelection())==='')inp.focus({preventScroll:true});
+});
+document.getElementById('keys').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  e.preventDefault();inp.focus({preventScroll:true});
+  if(b.dataset.ins!==undefined){
+    const s=inp.selectionStart??inp.value.length,t=inp.selectionEnd??s;
+    inp.setRangeText(b.dataset.ins,s,t,'end');
+    if(b.dataset.back){const p=inp.selectionStart-1;inp.setSelectionRange(p,p)}
+    render();
+  }else if(b.dataset.act==='up')nav(-1);
+  else if(b.dataset.act==='down')nav(1);
+  else if(b.dataset.act==='enter')submit();
+});
+render();
+/* ---------- janela de jogos (pygame e doom) ---------- */
+const $=s=>document.querySelector(s);
+const win=$('#win'),cv=$('#cv'),cx=cv.getContext('2d'),wtitle=$('#wtitle'),psEl=$('#ps');
+const K={left:false,right:false,up:false,down:false,fire:false};
+let raf=0,last=0,loopFn=null,pg=null;
+function frame(t){
+  raf=requestAnimationFrame(frame);
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  try{loopFn(dt)}catch(e){closeWin();out('Traceback (most recent call last):\n  File "<pygame>", in loop\n'+e.name+': '+e.message)}
+}
+function startLoop(){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)}
+function openWin(title,fn){closeWin();wtitle.textContent=title;win.hidden=false;win.classList.remove('min');loopFn=fn;inp.blur();startLoop()}
+function closeWin(){cancelAnimationFrame(raf);raf=0;loopFn=null;win.hidden=true;for(const k in K)K[k]=false}
+$('#wclose').onclick=closeWin;
+$('#wmin').onclick=()=>{
+  const m=win.classList.toggle('min');
+  if(m){cancelAnimationFrame(raf);for(const k in K)K[k]=false}else if(loopFn)startLoop();
+};
+const KM={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',' ':'fire'};
+function kk(e,v){
+  if(!loopFn||win.hidden||win.classList.contains('min')||document.activeElement===inp)return;
+  const k=KM[e.key.length===1?e.key.toLowerCase():e.key];
+  if(k){K[k]=v;e.preventDefault()}
+}
+addEventListener('keydown',e=>kk(e,true));addEventListener('keyup',e=>kk(e,false));
+const pad=$('#pad');
+pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();K[b.dataset.k]=true});
+['pointerup','pointercancel','pointerout'].forEach(ev=>pad.addEventListener(ev,e=>{const b=e.target.closest('button');if(b)K[b.dataset.k]=false}));
+let drag=null;const wbar=$('#wbar');
+wbar.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  const r=win.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+  win.style.left=r.left+'px';win.style.top=r.top+'px';win.style.transform='none';wbar.setPointerCapture(e.pointerId);
+});
+wbar.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  win.style.left=Math.max(0,Math.min(innerWidth-60,e.clientX-drag.dx))+'px';
+  win.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-drag.dy))+'px';
+});
+wbar.addEventListener('pointerup',()=>{drag=null});
+
+/* pygame: o jogador escreve o código e abre a janela */
+const setPs=t=>{psEl.textContent=t};
+const SAMPLE=[
+"let x=150,y=110,pts=0,moeda={x:60,y:60};",
+"function loop(dt){",
+"  if(keys.left)x-=150*dt; if(keys.right)x+=150*dt;",
+"  if(keys.up)y-=150*dt; if(keys.down)y+=150*dt;",
+"  x=Math.max(0,Math.min(W-20,x)); y=Math.max(0,Math.min(H-20,y));",
+"  if(Math.abs(x-moeda.x)<18&&Math.abs(y-moeda.y)<18){pts++;moeda={x:Math.random()*(W-12),y:Math.random()*(H-12)}}",
+"  g.fill('#0b0b2b'); g.circle('#ffd43b',moeda.x+6,moeda.y+6,6);",
+"  g.rect('#3a76ad',x,y,20,20); g.text('Pontos: '+pts,8,18,'#fff',16);",
+"}"].join('\n');
+function startPg(){
+  pg=[];setPs('... ');
+  out('pygame 3.0 (modo jogo)\nEscreva o código do seu jogo, uma linha por vez, e termine com uma linha vazia (Enter) para abrir a janela.\n  g.fill(cor)  g.rect(cor,x,y,w,h)  g.circle(cor,x,y,r)  g.line(cor,x1,y1,x2,y2)  g.text(txt,x,y,cor,tam)\n  keys.left  keys.right  keys.up  keys.down  keys.fire   |   tela: W x H\n  Defina function loop(dt){ ... }  (roda a cada quadro)\nDigite exemplo para abrir um jogo pronto, ou sair para cancelar.');
+}
+function mkG(){
+  return {
+    fill:c=>{cx.fillStyle=c;cx.fillRect(0,0,320,240)},
+    rect:(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)},
+    circle:(c,x,y,r)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()},
+    line:(c,x1,y1,x2,y2,w=1)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()},
+    text:(s,x,y,c='#fff',sz=14)=>{cx.fillStyle=c;cx.font=sz+'px Inconsolata,monospace';cx.fillText(String(s),x,y)}
+  };
+}
+function runGame(src){
+  pg=null;setPs('>>> ');
+  try{
+    const f=new Function('g','W','H','keys','pygame',src+'\n;return typeof loop==="function"?loop:null');
+    const fn=f(mkG(),320,240,K,{quit:closeWin,W:320,H:240});
+    if(!fn){out('Defina function loop(dt){ ... } no seu código.');return}
+    openWin('pygame window',fn);
+  }catch(e){out('Traceback (most recent call last):\n  File "<pygame>", line 1\n'+e.name+': '+e.message)}
+}
+function pgLine(code){
+  const d=document.createElement('div');d.className='line';
+  d.innerHTML='<span class="ps">... </span>'+hl(code);hist.append(d);inp.value='';render();
+  const c=code.trim();
+  if(c==='sair'){pg=null;setPs('>>> ');out('Modo pygame cancelado.')}
+  else if(c==='exemplo'){out(SAMPLE);runGame(SAMPLE)}
+  else if(code.trim()===''){if(pg.length)runGame(pg.join('\n'));else out('Escreva algum código antes da linha vazia (ou digite exemplo).')}
+  else pg.push(code);
+}
+
+/* doom: um tiro em primeira pessoa simples, feito aqui mesmo (não é o Doom original) */
+function startDoom(){
+  out('DOOM (versão simples)\n  ◀ ▶ girar   ▲ ▼ andar   ● atirar   (teclado: setas ou WASD, espaço)\nElimine os 5 demônios sem zerar a vida.');
+  const M=['################','#..............#','#..##....##....#','#..#......#....#','#..#...........#','#.......##.....#','#...##....#....#','#...#.....#..###','#.........#....#','#..###.........#','#.......#..##..#','#..#....#......#','#..#...........#','#....##.....#..#','#..............#','################'];
+  const FOV=Math.PI/3,COLS=160,zb=new Array(COLS).fill(16);
+  const P={};let E;
+  const reset=()=>{Object.assign(P,{x:1.5,y:1.5,a:.3,hp:100,ammo:40,kills:0,cool:0,flash:0,state:'play'});
+    E=[[13.5,1.5],[8.5,4.5],[13.5,9.5],[4.5,13.5],[9.5,13.5]].map(([x,y])=>({x,y,hp:3,hit:0}))};
+  reset();
+  const wall=(x,y)=>M[y|0]===undefined||M[y|0][x|0]!=='.';
+  openWin('DOOM',dt=>{
+    if(P.state==='play'){
+      if(K.left)P.a-=2.2*dt;if(K.right)P.a+=2.2*dt;
+      const mv=(K.up?1:0)-(K.down?1:0);
+      if(mv){
+        const nx=P.x+Math.cos(P.a)*mv*2.6*dt,ny=P.y+Math.sin(P.a)*mv*2.6*dt;
+        if(!wall(nx+.2*Math.sign(nx-P.x),P.y))P.x=nx;
+        if(!wall(P.x,ny+.2*Math.sign(ny-P.y)))P.y=ny;
+      }
+      P.cool-=dt;P.flash-=dt;
+      if(K.fire&&P.cool<=0&&P.ammo>0){
+        P.cool=.4;P.flash=.1;P.ammo--;
+        let best=null,bd=1e9;
+        for(const e of E){
+          if(e.hp<=0)continue;
+          const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);let an=Math.atan2(dy,dx)-P.a;an=Math.atan2(Math.sin(an),Math.cos(an));
+          if(Math.abs(an)<.3/d+.04&&d<bd&&d<zb[COLS>>1]){best=e;bd=d}
+        }
+        if(best){best.hp--;best.hit=.12;if(best.hp<=0)P.kills++}
+      }
+      for(const e of E){
+        if(e.hp<=0)continue;e.hit-=dt;
+        const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy);
+        if(d>.9){const nx=e.x+dx/d*.7*dt,ny=e.y+dy/d*.7*dt;if(!wall(nx,e.y))e.x=nx;if(!wall(e.x,ny))e.y=ny}
+        else P.hp-=18*dt;
+      }
+      if(P.hp<=0){P.hp=0;P.state='dead'}else if(P.kills>=E.length)P.state='win';
+    }else if(K.fire)reset();
+    cx.fillStyle='#1a0f12';cx.fillRect(0,0,320,120);cx.fillStyle='#2a2a2e';cx.fillRect(0,120,320,120);
+    for(let c=0;c<COLS;c++){
+      const ra=P.a+(c/COLS-.5)*FOV,co=Math.cos(ra),si=Math.sin(ra);let d=.02;
+      for(;d<16;d+=.03){if(wall(P.x+co*d,P.y+si*d))break}
+      zb[c]=d;const cd=d*Math.cos(ra-P.a),h=Math.min(240,220/cd);
+      const hx=P.x+co*d,side=Math.abs(hx-Math.round(hx))<.06?0:1,sh=Math.max(.15,1-cd/10)*(side?.75:1);
+      cx.fillStyle='rgb('+(150*sh|0)+','+(60*sh|0)+','+(45*sh|0)+')';cx.fillRect(c*2,120-h/2,2,h);
+    }
+    const sp=E.filter(e=>e.hp>0).map(e=>({e,d:Math.hypot(e.x-P.x,e.y-P.y)})).sort((a,b)=>b.d-a.d);
+    for(const {e,d} of sp){
+      let an=Math.atan2(e.y-P.y,e.x-P.x)-P.a;an=Math.atan2(Math.sin(an),Math.cos(an));
+      if(Math.abs(an)>FOV/2+.4)continue;
+      const sx=(.5+an/FOV)*320,size=Math.min(300,200/((d*Math.cos(an))||.1)),sh=Math.max(.25,1-d/10);
+      for(let x=sx-size/2;x<=sx+size/2;x+=2){
+        const col=(x/2)|0;if(col<0||col>=COLS||zb[col]<d)continue;
+        const u=(x-sx)/(size/2),hh=size*Math.sqrt(Math.max(0,1-u*u))*.9;
+        cx.fillStyle=e.hit>0?'#fff':'rgb('+(210*sh|0)+','+(30*sh|0)+','+(30*sh|0)+')';
+        cx.fillRect(x,120+size*.05-hh/2,2,hh);
+      }
+      const mc=(sx/2)|0;
+      if(size>12&&mc>=0&&mc<COLS&&zb[mc]>=d){cx.fillStyle='#ffd43b';const w=Math.max(2,size*.07);cx.fillRect(sx-size*.17,120-size*.2,w,w);cx.fillRect(sx+size*.17-w,120-size*.2,w,w)}
+    }
+    cx.fillStyle='#555';cx.fillRect(150,200,20,40);cx.fillStyle='#888';cx.fillRect(154,190,12,16);
+    if(P.flash>0){cx.fillStyle='#ffd43b';cx.beginPath();cx.arc(160,186,12,0,7);cx.fill()}
+    cx.fillStyle='#fff';cx.fillRect(158,119,4,2);cx.fillRect(159,118,2,4);
+    cx.fillStyle='rgba(0,0,0,.65)';cx.fillRect(0,222,320,18);
+    cx.fillStyle='#ff5a4d';cx.font='bold 13px Inconsolata,monospace';
+    cx.fillText('VIDA '+(P.hp|0)+'%   MUNIÇÃO '+P.ammo+'   INIMIGOS '+(E.length-P.kills),8,235);
+    if(P.state!=='play'){
+      cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,80,320,70);cx.textAlign='center';
+      cx.fillStyle=P.state==='win'?'#8fd47f':'#ff5a4d';cx.font='bold 26px Inconsolata,monospace';cx.fillText(P.state==='win'?'VITÓRIA!':'VOCÊ MORREU',160,115);
+      cx.fillStyle='#fff';cx.font='14px Inconsolata,monospace';cx.fillText('atire (●) para jogar de novo',160,138);cx.textAlign='left';
+    }
+  });
+}
+
+inp.focus({preventScroll:true});
+</script>
+
+</body></html>
